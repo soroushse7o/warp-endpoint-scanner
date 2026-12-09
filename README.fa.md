@@ -18,20 +18,21 @@
 ### لینوکس و اندروید / Termux
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
-```
-
-### آیفون / iSH
-
-```bash
-curl -sSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
+bash <(curl -fsSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh)
 ```
 
 ### اجرای مستقیم به زبان فارسی
 
 ```bash
-WARP_LANG=fa bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
+WARP_LANG=fa bash <(curl -fsSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh)
 ```
+### آیفون / iSH
+
+```bash
+curl -sSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
+```
+
+
 
 ## منو
 
