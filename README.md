@@ -1,49 +1,80 @@
-## Warp Endpoint Scanner + Wire-g Installer
+# WARP Endpoint Scanner + Wire-g Installer
 
-## اسکنر آی پی وارپ و نصب کننده ی wire-g (کانفیگ رایگان وایرگارد) + کلونر
-دستور اجرا لینوکس و termux اندروید
+An interactive shell tool for finding healthy Cloudflare WARP endpoints, generating free WireGuard configs, installing `wire-g`, and cloning WARP licenses.
+
+The interface is **bilingual**. At startup the script asks you to choose English or Persian; you can also set `WARP_LANG=en` or `WARP_LANG=fa` to skip the prompt. Every menu entry, prompt, status message, and error is translated — technical tokens such as `wgcf`, `wire-g`, `V2rayNG`, and `Endpoint` are kept in their original form.
+
+## Features
+
+- IPv4 and IPv6 endpoint scanning in small batches, stopping as soon as the requested number of healthy endpoints is found.
+- Free WARP config generation with `wgcf`, with the scanned endpoint injected automatically.
+- Output ready for `V2rayNG`, `NekoBox`, and the official WireGuard client.
+- `wire-g` installer (run `wire-g` for a config, `wire-g -h` for help).
+- WARP license cloner with randomly selected built-in licenses or one you provide; results are written to `output.txt`.
+- Full English / Persian UI. Set `WARP_LANG=fa` for a fully Persian run.
+
+## Quick start
+
+### Linux and Android / Termux
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
 ```
-bash <(curl -fsSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh)
+
+### iPhone / iSH
+
+```bash
+curl -sSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
 ```
-دستور اجرا روی ایفون ish 
+
+### Start directly in Persian
+
+```bash
+WARP_LANG=fa bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
 ```
-curl -sSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
+
+## Menu
+
+| Option | What it does |
+|--------|--------------|
+| `1` | Scan IPv4 endpoints; asks for the number of healthy endpoints and how many IPs to test (maximum 3584 unique IPv4 addresses in the built-in ranges). |
+| `2` | Scan IPv6 endpoints with the same two parameters. |
+| `3` | Generate a free WARP config with `wgcf` and add the best scanned endpoint. |
+| `4` | Install `wire-g`. Then run `wire-g` for a config or `wire-g -h` for the full help. |
+| `5` | Clone WARP licenses; output is saved to `output.txt`. Press Enter to use a built-in random license. |
+| `0` | Exit. |
+
+## Notes
+
+- If a generated config fails to import, paste it into a plain text editor first and remove extra spaces before copying it into `V2rayNG` or `NekoBox`.
+- For IPv6 in `V2rayNG`, wrap the address in `[ ]`, for example `[2606:4700:d0::1836:b925:ebb2:5eb1]`. IPv6 may not work on some mobile carriers and can return a timeout.
+- Replace `engage.cloudflareclient.com` in a generated config with a scanned endpoint, because that hostname is filtered on some networks.
+- Do not request too many free configs in a short time: the upstream API returns `Too Many Requests` and you must wait.
+- To upgrade a license to WARP Plus after getting a config, run `WGCF_LICENSE_KEY="Your License" wgcf update`.
+- Scan results are written to `result.csv` with the columns `IP:PORT, LOSS, DELAY`. This CSV header stays in English because it is a data format.
+
+## Project structure
+
 ```
-![16](https://raw.githubusercontent.com/Ptechgithub/configs/main/media/16.jpg)
+README.md              this file (English)
+README.fa.md           Persian documentation
+endip/install.sh       bilingual interactive installer / scanner
+endip/wire-g.sh        wire-g helper (encrypted shell bundle)
+endip/result.csv       sample scan results
+endip/386              warpendpoint binary, 32-bit x86
+endip/amd64            warpendpoint binary, 64-bit x86
+endip/arm              warpendpoint binary, ARMv7
+endip/arm64            warpendpoint binary, ARM64
+endip/wgcf             wgcf binary for Android / Termux
+endip/win_warp_ip.zip  Windows endpoint scanner
+```
 
+## Credits
 
-## اسکنر IP Warp و دریافت کانفیگ رایگان WireGuard برای V2ray و Nekobox و همچنين خود WireGuard  (دو روش)
-
-#Endpoint IP scanner and free Config generator
-
-### ابتدا با انتخاب 1 یا 2 یک ای پی سالم پیدا کنید.
-### پس از انتخاب 1 (IPv4) یا 2 (IPv6) دو مقدار پرسیده می‌شود: `Endpoints required` (تعداد Endpoint سالم موردنیاز) و `IPs to test` (حداکثر تعداد IP برای تست). اسکن به‌صورت دسته‌ای انجام می‌شود و به‌محض رسیدن به تعداد موردنیاز متوقف می‌شود؛ اگر پس از تست همه IPها تعداد کافی پیدا نشد، فقط نتایج واقعی نمایش داده می‌شود. (برای IPv4 حداکثر 3584 IP یکتا در دسترس است.)
----
-### با انتخاب 3 یک کانفیگ رایگان تولید میشود و به طور خودکار IP سالم  پیدا شده در کانفیگ اضافه میشود.
-### این کانفیگ برای `V2rayNG` و `Nekobox` و برنامه `WireGuard` قابل استفاده است.
-### هنگام کپی کردن کانفیگ و قرار دادن ان در برنامه های ذکر شده اگر با خطا مواجه شد. مشکل از نحوه ی کپی شدن و وجود فاصله های اضافی در بین کاراکتر ها میباشد، بهتر است ابتدا در یک فایل ان را قرار بدید(پیست کنید) و فاصله های اضافی را پاک کنید و مجدد با کپی کردن کانفیگ آن را در برنامه های ذکر شده وارد کنید.
-### اگر از IPV6 استفاده کردید پس از وارد کردن کانفیگ در V2ray باید قبل و بعد از IP علامت [ ] قرار بدید یعنی آی پی را درون آن بگذاريد تا مشکل اتصال نداشته باشید. و اینکه IPV6 روی همراه اول کار نمیکنه و خطای timeout دریافت میکنید.
-### هر ای پی که می‌گیرد صد درصد سالم نیست پس اگر جواب نداد یک آی پی دیگر مجدد بگیرید و آی پی را در قسمت آدرس کانفیگ قرار بدید یا اینکه مجدد 3 رو بزنید و کانفیگ رایگان دیگری بگيريد. 
-### اگر با `Termux` مشکل دارید برای حذف کامل اطلاعات موجود در برنامه
-### دستور `rm -rf $PREFIX` را اجرا کنید تا تمام فایل ها حذف شوند و یک بار توقف اجباری بزنید. و سپس کلیر دیتا کنید. مجدد وارد برنامه بشید و دستور زیر را وارد کنید:
-`pkg update -y && pkg upgrade -y && pkg install curl -y`
- ### در پاسخ به سوالات فقط `y` را بزنید و درنهایت خود اسکریپت را اجرا کنید.
- ### برای گرفتن کانفیگ رایگان به تعداد زیاد درخواست نفرستید چون با خطای `Too Many Requests` مواجه می شوید.  و باید صبر کنید.
-### اگر لایسنس گرفتید و برای تبدیل به warp-plus پس دریافت کانفیگ دستور زیر را وارد کنید:
-### `WGCF_LICENSE_KEY="Your License" wgcf update`
-### لایسنس خودتون رو به جای `Your License` قرار بدید و اجرا کنید.
-
-### [4] با انتخاب گزینه ی 4 یک کانفیگ وایرگارد تولید شده که همراه با مقدار Reserved  است. و جهت استفاده در V2rayNG میباشد.
-### این گزینه برای شما wire-g را نصب میکند برای نمایش کامل راهنما کافیه عبارت `warp-g -h` را وارد کنید و برای گرفتن کانفیگ وایرگارد فقط `warp-g` را وارد کرده و اینتر بزنید.(این گزینه مجدد نیاز به نصب و اجرای مجدد توسط اسکریپت نمی باشد). 
-### بعد از دریافت کانفیگ رایگان و اضافه کردن آن در V2rayNG به جای `engage.cloudflareclient.com` باید IP اسکن شده بزارید چون این ادرس فیلتر شده است.
----
------
-### [5] با انتخاب گزینه ی 5 شما یک لایسنس که دارای حجم است  را به عنوان ورودی به اسکریپت می دهید، سپس اسکرپیت لایسنس های دیگری با همان حجم برای شما تولید میکند. و خروجی در فایل `output.txt` ذخیره میشود. همچنین به طور پیش فرض تعدادی لایسنس از قبل اضافه شده است و شما فقط باید اینتر بزنید و از روی همان لایسنس برای شما نسخه های دیگری کلون شود. تا نیاز به لایسنس شما هم نباشد اما اگر به تعداد زیاد استفاده شود ممکن است که به علت محدودیت هر لایسنس 5 دستگاه کار نکند . پس پیشنهاد این است که یک لایسنس از قبل تهیه کنید. داخل توضیحات ربات مورد نظر معرفی شده است.
-
-## Author & Maintainers
 Original author: [Peyman (Ptechgithub)](https://github.com/Ptechgithub)
 
 Updated by: [soroushse7o](https://github.com/soroushse7o)
 
-## Credits.
-[P3TERX](https://github.com/P3TERX/warp.sh) & [yonggekkk](https://github.com/yonggekkk) & [Misaka-blog](https://github.com/Misaka-blog) & [ViRb3](https://github.com/ViRb3/wgcf) & [ProjectWARP](https://gitlab.com/ProjectWARP)
+Thanks to [P3TERX](https://github.com/P3TERX/warp.sh), [yonggekkk](https://github.com/yonggekkk), [Misaka-blog](https://github.com/Misaka-blog), [ViRb3](https://github.com/ViRb3/wgcf), and [ProjectWARP](https://gitlab.com/ProjectWARP).
+
+Telegram channel: [WireVpnGuard](https://t.me/WireVpnGuard)
