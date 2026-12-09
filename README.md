@@ -27,10 +27,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_
 curl -sSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
 ```
 
-### Start directly in Persian
 
-```bash
-WARP_LANG=fa bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
 ```
 
 ## Menu
@@ -77,4 +74,4 @@ Updated by: [soroushse7o](https://github.com/soroushse7o)
 
 Thanks to [P3TERX](https://github.com/P3TERX/warp.sh), [yonggekkk](https://github.com/yonggekkk), [Misaka-blog](https://github.com/Misaka-blog), [ViRb3](https://github.com/ViRb3/wgcf), and [ProjectWARP](https://gitlab.com/ProjectWARP).
 
-Telegram channel: [WireVpnGuard](https://t.me/WireVpnGuard)
+
