@@ -11,8 +11,6 @@ curl -sSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/re
 ```
 ![16](https://raw.githubusercontent.com/Ptechgithub/configs/main/media/16.jpg)
 
-### کانال دریافت کانفیگ وایرگارد [WireVpnGuard](https://t.me/WireVpnGuard)
-![0](https://raw.githubusercontent.com/Ptechgithub/configs/main/media/line.gif)
 
 ## اسکنر IP Warp و دریافت کانفیگ رایگان WireGuard برای V2ray و Nekobox و همچنين خود WireGuard  (دو روش)
 
@@ -39,10 +37,7 @@ curl -sSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/re
 ### این گزینه برای شما wire-g را نصب میکند برای نمایش کامل راهنما کافیه عبارت `warp-g -h` را وارد کنید و برای گرفتن کانفیگ وایرگارد فقط `warp-g` را وارد کرده و اینتر بزنید.(این گزینه مجدد نیاز به نصب و اجرای مجدد توسط اسکریپت نمی باشد). 
 ### بعد از دریافت کانفیگ رایگان و اضافه کردن آن در V2rayNG به جای `engage.cloudflareclient.com` باید IP اسکن شده بزارید چون این ادرس فیلتر شده است.
 ---
-### جهت دانلود اسکنر ویندوز کلیک کنید.[Win_warp_ip.zip](https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/main/endip/win_warp_ip.zip)
----
-### اسکریپت نصب وارپ سرور به لینک [WarpServer](https://github.com/Ptechgithub/WarpServer) منتقل شد. 
----
+-----
 ### [5] با انتخاب گزینه ی 5 شما یک لایسنس که دارای حجم است  را به عنوان ورودی به اسکریپت می دهید، سپس اسکرپیت لایسنس های دیگری با همان حجم برای شما تولید میکند. و خروجی در فایل `output.txt` ذخیره میشود. همچنین به طور پیش فرض تعدادی لایسنس از قبل اضافه شده است و شما فقط باید اینتر بزنید و از روی همان لایسنس برای شما نسخه های دیگری کلون شود. تا نیاز به لایسنس شما هم نباشد اما اگر به تعداد زیاد استفاده شود ممکن است که به علت محدودیت هر لایسنس 5 دستگاه کار نکند . پس پیشنهاد این است که یک لایسنس از قبل تهیه کنید. داخل توضیحات ربات مورد نظر معرفی شده است.
 
 ## Author & Maintainers
