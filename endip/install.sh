@@ -9,6 +9,29 @@ purple='\033[0;35m'
 cyan='\033[0;36m'
 rest='\033[0m'
 
+# Bilingual UI: English (default) and Persian. Set WARP_LANG=fa to skip the prompt.
+UI_LANG="${WARP_LANG:-}"
+if [ -z "$UI_LANG" ]; then
+	printf '%b\n' "${cyan}Select language / زبان را انتخاب کنید:${rest}"
+	printf '%b\n' "${cyan}[1] English${rest}"
+	printf '%b\n' "${cyan}[2] فارسی${rest}"
+	printf '%b' "${cyan}Choice [1]: ${rest}"
+	read -r lang_choice || lang_choice=1
+	case "$lang_choice" in
+		2|fa|FA|Fa) UI_LANG=fa ;;
+		*) UI_LANG=en ;;
+	esac
+fi
+
+# T "English text" "Persian text" -> prints the active language
+T() {
+	if [ "$UI_LANG" = "fa" ]; then
+		printf '%s' "$2"
+	else
+		printf '%s' "$1"
+	fi
+}
+
 case "$(uname -m)" in
 x86_64 | x64 | amd64)
 	cpu=amd64
@@ -23,14 +46,14 @@ armv7l)
 	cpu=arm
 	;;
 *)
-	echo "The current architecture is $(uname -m), not supported"
+	echo "$(T "The current architecture is $(uname -m), not supported" "معماری $(uname -m) پشتیبانی نمی‌شود")"
 	exit
 	;;
 esac
 
 cfwarpIP() {
 	if [[ ! -f "$PREFIX/bin/warpendpoint" ]]; then
-		echo "Downloading warpendpoint program"
+		echo "$(T "Downloading warpendpoint program" "در حال دریافت برنامه warpendpoint")"
 		if [[ -n $cpu ]]; then
 			curl -L -o warpendpoint -# --retry 2 https://raw.githubusercontent.com/Ptechgithub/warp/main/endip/$cpu
 			cp warpendpoint $PREFIX/bin
@@ -57,7 +80,7 @@ read_positive_int() {
 			printf -v "$2" '%s' "$((10#$value))"
 			return
 		fi
-		echo -e "${red}Invalid input. Please enter a whole number greater than 0 (max 999999).${rest}"
+		echo -e "${red}$(T "Invalid input. Please enter a whole number greater than 0 (max 999999)." "ورودی نامعتبر است. لطفاً عددی صحیح بزرگتر از ۰ وارد کنید (حداکثر ۹۹۹۹۹۹).")${rest}"
 	done
 }
 
@@ -66,11 +89,11 @@ read_positive_int() {
 scan_params() {
 	local hint=""
 	if [ "$1" = "v4" ]; then
-		hint=" (max $ipv4_max)"
+		hint="$(T " (max $ipv4_max)" " (حداکثر $ipv4_max)")"
 	fi
-	echo -e "${cyan}How many healthy endpoints do you need, and how many IPs should be tested?${rest}"
-	read_positive_int "${yellow}Endpoints required: ${rest}" endpoints_needed
-	read_positive_int "${yellow}IPs to test${hint}: ${rest}" iplist
+	echo -e "${cyan}$(T "How many healthy endpoints do you need, and how many IPs should be tested?" "به چند endpoint سالم نیاز دارید و چند IP باید تست شوند؟")${rest}"
+	read_positive_int "${yellow}$(T "Endpoints required: " "تعداد endpoint‌های موردنیاز: ")${rest}" endpoints_needed
+	read_positive_int "${yellow}$(T "IPs to test" "IP‌های قابل تست")${hint}: ${rest}" iplist
 }
 
 endipv4() {
@@ -80,7 +103,7 @@ endipv4() {
 	local n=0 tries=0 ip
 	temp=()
 	if [ "$iplist" -gt "$max" ]; then
-		echo -e "${yellow}Only $max unique IPv4 addresses are available in the scan ranges. IPs to test set to $max.${rest}"
+		echo -e "${yellow}$(T "Only $max unique IPv4 addresses are available in the scan ranges. IPs to test set to $max." "تنها $max آدرس IPv4 یکتا در محدوده اسکن موجود است. تعداد IP‌های تست به $max تنظیم شد.")${rest}"
 		iplist=$max
 	fi
 	while [ "$n" -lt "$iplist" ]; do
@@ -116,7 +139,7 @@ endipv6() {
 generate() {
 	if ! command -v wgcf &>/dev/null; then
 		echo -e "${purple}*********************${rest}"
-		echo -e "${green}Downloading the required file ...${rest}"
+		echo -e "${green}$(T "Downloading the required file ..." "در حال دریافت فایل موردنیاز ...")${rest}"
 		if [[ "$(uname -o)" == "Android" ]]; then
 			if ! command -v curl &>/dev/null; then
 				pkg install curl -y
@@ -132,7 +155,7 @@ generate() {
 		fi
 	fi
 	echo -e "${purple}*********************${rest}"
-	echo -e "${green}Generating free warp config . please wait ...${rest}"
+	echo -e "${green}$(T "Generating free warp config . please wait ..." "در حال ساخت کانفیگ رایگان WARP، لطفاً صبر کنید ...")${rest}"
 	echo ""
 	rm wgcf-account.toml >/dev/null 2>&1
 	wgcf register --accept-tos
@@ -142,7 +165,7 @@ generate() {
 	if [ -f wgcf-profile.conf ]; then
 		show
 	else
-		echo -e "${red}wgcf-profile.conf not found in current path or failed to install${rest}"
+		echo -e "${red}$(T "wgcf-profile.conf not found in current path or failed to install" "فایل wgcf-profile.conf در مسیر جاری یافت نشد یا نصب آن ناموفق بود")${rest}"
 	fi
 }
 
@@ -185,21 +208,21 @@ show() {
 		Endip_v46="engage.cloudflareclient.com:2408"
 	fi
 	echo -e "${purple}************************************${rest}"
-	echo -e "${purple}*   👇${green}Here is WireGuard Config👇   ${purple}*${rest}"
+	echo -e "${purple}*   👇${green}$(T "Here is WireGuard Config" "این کانفیگ WireGuard است")👇   ${purple}*${rest}"
 	echo -e "${purple}************************************${rest}"
-	echo -e "${cyan}       👇Copy for :${yellow}[Nekobox] 👇${rest}"
+	echo -e "${cyan}       👇$(T "Copy for :" "کپی برای :")${yellow}[Nekobox] 👇${rest}"
 	echo ""
 	echo -e "${green}$(cat wgcf-profile.conf)${rest}"
 	echo ""
 	echo -e "${purple}************************************${rest}"
-	echo -e "${cyan}       👇Copy for :${yellow}[V2rayNG] 👇${rest}"
+	echo -e "${cyan}       👇$(T "Copy for :" "کپی برای :")${yellow}[V2rayNG] 👇${rest}"
 	echo ""
 	echo -e "${green}$(v2ray)${rest}"
 	echo ""
 	echo -e "${purple}************************************${rest}"
-	echo -e "${yellow}1) ${blue}if you couldn't paste it in ${yellow}V2rayNG${blue} or ${yellow}Nekobox${blue}, copy it to a text editor and remove any extra spaces.${rest}"
+	echo -e "${yellow}1) ${blue}$(T "if you couldn't paste it in " "اگر نتوانستید آن را در ")${yellow}V2rayNG${blue}$(T " or " " یا ")${yellow}Nekobox${blue}$(T ", copy it to a text editor and remove any extra spaces." "، آن را در یک ویرایشگر متن کپی کرده و فاصله‌های اضافی را حذف کنید.")${rest}"
 	echo ""
-	echo -e "${yellow}2) ${blue}If you're using ${yellow}IPv6 ${blue}in ${yellow}V2rayNG, ${blue}place IPV6 inside${yellow} [ ] ${blue}example: ${yellow}[2606:4700:d0::1836:b925:ebb2:5eb1] ${rest}"
+	echo -e "${yellow}2) ${blue}$(T "If you're using " "اگر از ")${yellow}IPv6 ${blue}$(T "in " "در ")${yellow}V2rayNG, ${blue}$(T "place IPV6 inside" "آدرس IPv6 را داخل")${yellow} [ ] ${blue}$(T "example: " "مثال: ")${yellow}[2606:4700:d0::1836:b925:ebb2:5eb1] ${rest}"
 	echo -e "${purple}************************************${rest}"
 }
 
@@ -219,7 +242,7 @@ endipresult() {
 		[ "$size" -gt "$batch_size" ] && size=$batch_size
 		printf '%s\n' "${temp[@]:offset:size}" | sort -u >ip.txt
 		rm -f batch.csv
-		echo -e "${cyan}Testing IPs $((offset + 1))-$((offset + size)) of $iplist ...${rest}"
+		echo -e "${cyan}$(T "Testing IPs " "در حال تست IP‌های ")$((offset + 1))-$((offset + size))$(T " of " " از ")$iplist ...${rest}"
 		"$scanner" -file ip.txt -output batch.csv
 		offset=$((offset + size))
 		tested=$offset
@@ -227,7 +250,7 @@ endipresult() {
 			awk -F, '$1!="IP:PORT" && $3!="timeout ms" {print}' batch.csv >>healthy.tmp
 		fi
 		found=$(sort -u healthy.tmp | wc -l)
-		echo -e "${green}Healthy endpoints so far: $found / $endpoints_needed${rest}"
+		echo -e "${green}$(T "Healthy endpoints so far: " "endpoint‌های سالم تاکنون: ")$found / $endpoints_needed${rest}"
 	done
 
 	# Build result.csv (header + healthy endpoints, best first)
@@ -237,34 +260,36 @@ endipresult() {
 	} >result.csv
 
 	clear
-	cat result.csv | head -n $((endpoints_needed + 1)) | awk -F, '{print "Endpoint "$1" Packet Loss Rate "$2" Average Delay "$3}'
+loss_label=$(T "Packet Loss Rate " "نرخ ازدستدادن بسته ")
+delay_label=$(T "Average Delay " "میانگین تأخیر ")
+cat result.csv | head -n $((endpoints_needed + 1)) | awk -F, -v loss="$loss_label" -v delay="$delay_label" '{print "Endpoint "$1" "loss" "$2" "delay" "$3}'
 	Endip_v4=$(cat result.csv | grep -oE "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+" | head -n 1)
 	Endip_v6=$(cat result.csv | grep -oE "\[.*\]:[0-9]+" | head -n 1)
 	delay=$(cat result.csv | grep -oE "[0-9]+ ms|timeout" | head -n 1)
 	echo ""
 	if [ "$found" -ge "$endpoints_needed" ]; then
-		echo -e "${green}Found $found healthy endpoint(s) (required: $endpoints_needed) after testing $tested IP(s).${rest}"
+		echo -e "${green}$(T "Found $found healthy endpoint(s) (required: $endpoints_needed) after testing $tested IP(s)." "$found endpoint‌های سالم یافت شد (موردنیاز: $endpoints_needed) پس از تست $tested IP.")${rest}"
 	else
-		echo -e "${yellow}Only $found healthy endpoint(s) found out of $endpoints_needed required, after testing all $tested IP(s).${rest}"
+		echo -e "${yellow}$(T "Only $found healthy endpoint(s) found out of $endpoints_needed required, after testing all $tested IP(s)." "تنها $found endpoint‌های سالم از $endpoints_needed موردنیاز یافت شد، پس از تست همه $tested IP.")${rest}"
 	fi
-	echo -e "${green}Results Saved in result.csv${rest}"
+	echo -e "${green}$(T "Results Saved in result.csv" "نتایج در result.csv ذخیره شد")${rest}"
 	echo ""
 	if [ "$Endip_v4" ]; then
 		echo -e "${purple}************************************${rest}"
-		echo -e "${purple}*           ${yellow}Best IPv4:Port${purple}         *${rest}"
+		echo -e "${purple}*           ${yellow}$(T "Best IPv4:Port" "بهترین IPv4:Port")${purple}         *${rest}"
 		echo -e "${purple}*                                  *${rest}"
 		echo -e "${purple}*          ${cyan}$Endip_v4${purple}     *${rest}"
-		echo -e "${purple}*           ${cyan}Delay: ${green}[$delay]        ${purple}*${rest}"
+		echo -e "${purple}*           ${cyan}$(T "Delay: " "تأخیر: ")${green}[$delay]        ${purple}*${rest}"
 		echo -e "${purple}************************************${rest}"
 	elif [ "$Endip_v6" ]; then
 		echo -e "${purple}********************************************${rest}"
-		echo -e "${purple}*          ${yellow}Best [IPv6]:Port                ${purple}*${rest}"
+		echo -e "${purple}*          ${yellow}$(T "Best [IPv6]:Port" "بهترین [IPv6]:Port")                ${purple}*${rest}"
 		echo -e "${purple}*                                          *${rest}"
 		echo -e "${purple}* ${cyan}$Endip_v6${purple} *${rest}"
-		echo -e "${purple}*           ${cyan}Delay: ${green}[$delay]               ${purple}*${rest}"
+		echo -e "${purple}*           ${cyan}$(T "Delay: " "تأخیر: ")${green}[$delay]               ${purple}*${rest}"
 		echo -e "${purple}********************************************${rest}"
 	else
-		echo -e "${red} No valid IP addresses found.${rest}"
+		echo -e "${red}$(T " No valid IP addresses found." " هیچ آدرس IP معتبری یافت نشد.")${rest}"
 	fi
 	rm warpendpoint >/dev/null 2>&1
 	rm -rf ip.txt batch.csv healthy.tmp
@@ -289,14 +314,14 @@ wire-g() {
 		chmod +x $PREFIX/bin/wire-g
 		echo ""
 		echo -e "${purple}*********************${rest}"
-		echo -e "${yellow}Run --> ${green}wire-g${rest}"
-		echo -e "${yellow}Help --> ${green}wire-g -h${rest}"
+		echo -e "${yellow}$(T "Run --> " "اجرا --> ")${green}wire-g${rest}"
+		echo -e "${yellow}$(T "Help --> " "راهنما --> ")${green}wire-g -h${rest}"
 		echo -e "${purple}*********************${rest}"
 	else
 		echo ""
 		echo -e "${purple}*********************${rest}"
-		echo -e "${yellow}Run --> ${green}wire-g${rest}"
-		echo -e "${yellow}Help --> ${green}wire-g -h${rest}"
+		echo -e "${yellow}$(T "Run --> " "اجرا --> ")${green}wire-g${rest}"
+		echo -e "${yellow}$(T "Help --> " "راهنما --> ")${green}wire-g -h${rest}"
 		echo -e "${purple}*********************${rest}"
 	fi
 }
@@ -305,20 +330,20 @@ wire-g() {
 cloner() {
 	if ! command -v wg &>/dev/null; then
 		if [ -d "$PREFIX" ] && [ "$(uname -o)" = "Android" ]; then
-			echo "Installing wireguard-tools"
+			echo "$(T "Installing wireguard-tools" "در حال نصب wireguard-tools")"
 			pkg install wireguard-tools -y
 			pkg install jq -y
 		elif [ -x "$(command -v apt)" ]; then
-			echo "Installing wireguard-tools on Debian/Ubuntu"
+			echo "$(T "Installing wireguard-tools on Debian/Ubuntu" "در حال نصب wireguard-tools روی Debian/Ubuntu")"
 			sudo apt update -y && sudo apt install wireguard-tools -y
 		elif [ -x "$(command -v yum)" ]; then
-			echo "Installing wireguard-tools on CentOS/RHEL"
+			echo "$(T "Installing wireguard-tools on CentOS/RHEL" "در حال نصب wireguard-tools روی CentOS/RHEL")"
 			sudo yum install epel-release -y && sudo yum install kmod-wireguard wireguard-tools -y
 		elif [ -x "$(command -v dnf)" ]; then
-			echo "Installing wireguard-tools on Fedora"
+			echo "$(T "Installing wireguard-tools on Fedora" "در حال نصب wireguard-tools روی Fedora")"
 			sudo dnf install wireguard-tools -y
 		elif [ -x "$(command -v zypper)" ]; then
-			echo "Installing wireguard-tools on openSUSE"
+			echo "$(T "Installing wireguard-tools on openSUSE" "در حال نصب wireguard-tools روی openSUSE")"
 			sudo zypper install wireguard-tools -y
 		fi
 	fi
@@ -352,7 +377,7 @@ cloner() {
 	)
 
 	echo -e "${cyan}######################${rest}"
-	echo -en "${green}Enter a license (${yellow}Press Enter to use a random license, may not work${green}): ${rest}"
+	echo -en "${green}$(T "Enter a license " "لایسنس را وارد کنید ")(${yellow}$(T "Press Enter to use a random license, may not work" "برای استفاده از لایسنس تصادفی، کلید Enter را فشار دهید؛ ممکن است کار نکند")${green}): ${rest}"
 	read -r input_license
 
 	if [ -z "$input_license" ]; then
@@ -362,8 +387,8 @@ cloner() {
 		license="$input_license"
 	fi
 	echo -e "${cyan}######################${rest}"
-	echo -e "${purple} Warp License cloner ${rest}"
-	echo -e "${green}Starting...${rest}"
+	echo -e "${purple} $(T "Warp License cloner" "کلونر لایسنس WARP") ${rest}"
+	echo -e "${green}$(T "Starting..." "در حال شروع ...")${rest}"
 	echo -e "${purple}-------------------------------------${rest}"
 	while true; do
 		# Requirements
@@ -484,7 +509,7 @@ cloner() {
 			--header "User-Agent: okhttp$license | $quota/3.12.1")
 
 		if [ "$response" -ne 204 ]; then
-			echo "Error: HTTP status code $response"
+			echo "$(T "Error: HTTP status code $response" "خطا: کد وضعیت HTTP برابر $response است")"
 		fi
 		rm warp-config.json >/dev/null 2>&1
 		sleep 2
@@ -493,27 +518,27 @@ cloner() {
 
 #Menu
 clear
-echo -e "${cyan}By --> Peyman * Github.com/Ptechgithub * ${rest}"
-echo -e "${cyan}Updated by --> soroushse7o * Github.com/soroushse7o * ${rest}"
+echo -e "${cyan}$(T "By --> Peyman * Github.com/Ptechgithub * " "توسط --> Peyman * Github.com/Ptechgithub * ")${rest}"
+echo -e "${cyan}$(T "Updated by --> soroushse7o * Github.com/soroushse7o * " "بهروزرسانی --> soroushse7o * Github.com/soroushse7o * ")${rest}"
 echo ""
 echo -e "${purple}**********************${rest}"
-echo -e "${purple}*  ${green}Endpoint Scanner ${purple} *${rest}"
-echo -e "${purple}*  ${green}wire-g installer ${purple} *${rest}"
-echo -e "${purple}*  ${green}License cloner${purple}    *${rest}"
+echo -e "${purple}*  ${green}$(T "Endpoint Scanner" "اسکنر Endpoint") ${purple} *${rest}"
+echo -e "${purple}*  ${green}$(T "wire-g installer" "نصب‌کننده wire-g") ${purple} *${rest}"
+echo -e "${purple}*  ${green}$(T "License cloner" "کلونر لایسنس")${purple}    *${rest}"
 echo -e "${purple}**********************${rest}"
-echo -e "${purple}[1] ${cyan}Preferred${green} IPV4${purple}   * ${rest}"
+echo -e "${purple}[1] $(T "${cyan}Preferred${green} IPV4" "${cyan}IPv4${green} پیشنهادی")${purple}   * ${rest}"
 echo -e "${purple}                     *${rest}"
-echo -e "${purple}[2] ${cyan}Preferred${green} IPV6${purple}   * ${rest}"
+echo -e "${purple}[2] $(T "${cyan}Preferred${green} IPV6" "${cyan}IPv6${green} پیشنهادی")${purple}   * ${rest}"
 echo -e "${purple}                     *${rest}"
-echo -e "${purple}[3] ${cyan}Free Config ${green}Wgcf${purple} *${rest}"
+echo -e "${purple}[3] ${cyan}$(T "Free Config " "کانفیگ رایگان ")${green}Wgcf${purple} *${rest}"
 echo -e "${purple}                     *${rest}"
-echo -e "${purple}[4] ${cyan}Install ${green}wire-g${purple}   *${rest}"
+echo -e "${purple}[4] ${cyan}$(T "Install " "نصب ")${green}wire-g${purple}   *${rest}"
 echo -e "${purple}                     *${rest}"
-echo -e "${purple}[5] ${cyan}License Cloner${purple}   *${rest}"
+echo -e "${purple}[5] ${cyan}$(T "License Cloner" "کلونر لایسنس")${purple}   *${rest}"
 echo -e "${purple}                     *${rest}"
-echo -e "${purple}[${red}0${purple}] Exit             *${rest}"
+echo -e "${purple}[${red}0${purple}] $(T "Exit" "خروج")             *${rest}"
 echo -e "${purple}**********************${rest}"
-echo -en "${cyan}Enter your choice: ${rest}"
+echo -en "${cyan}$(T "Enter your choice: " "انتخاب خود را وارد کنید: ")${rest}"
 read -r choice
 case "$choice" in
 1)
@@ -543,11 +568,11 @@ case "$choice" in
 	;;
 0)
 	echo -e "${purple}*********************${rest}"
-	echo -e "${cyan}By ${rest}"
+	echo -e "${cyan}$(T "By " "توسط ")${rest}"
 	exit
 	;;
 *)
 	echo -e "${yellow}********************${rest}"
-	echo "Invalid choice. Please select a valid option."
+	echo "$(T "Invalid choice. Please select a valid option." "انتخاب نامعتبر است. لطفاً گزینه‌های معتبر را انتخاب کنید.")"
 	;;
 esac
