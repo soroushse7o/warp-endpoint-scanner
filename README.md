@@ -18,13 +18,13 @@ The interface is **bilingual**. At startup the script asks you to choose English
 ### Linux and Android / Termux
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh)
 ```
 
 ### iPhone / iSH
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/soroush-maximilian/Internet_and_network/main/warp-endpoint-scanner/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
+curl -sSL https://raw.githubusercontent.com/soroushse7o/warp-endpoint-scanner/refs/heads/main/endip/install.sh -o install.sh && chmod +x install.sh && bash install.sh
 ```
 
 
